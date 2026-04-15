@@ -4,12 +4,12 @@
 #include <sstream>
 
 template <class t>
-struct nodeType
+struct binaryNode
 {
     t *data;
-    nodeType<t> *lLink;
-    nodeType<t> *rLink;
-    ~nodeType() { delete data; };
+    binaryNode<t> *lLink;
+    binaryNode<t> *rLink;
+    ~binaryNode() { delete data; };
     int bfactor;
     t &operator*()
     {
@@ -37,20 +37,21 @@ public:
     virtual void deleteNode(const t &deleteItem) = 0;
 
 protected:
-    nodeType<t> *&getRoot();
-    nodeType<t> *getConstRoot() const;
-    int height(nodeType<t> *p) const;
+    binaryNode<t> *&getRoot();
+    binaryNode<t> *getConstRoot() const;
+    int height(binaryNode<t> *p) const;
+    binaryNode<t> *root;
 
 private:
-    nodeType<t> *root;
-    void copyTree(nodeType<t> *&copiedTreeRoot, nodeType<t> *otherTreeRoot);
-    void destroy(nodeType<t> *&p);
-    void inorder(nodeType<t> *p, std::ostringstream &out) const;
-    void preorder(nodeType<t> *p, std::ostringstream &out) const;
-    void postorder(nodeType<t> *p, std::ostringstream &out) const;
+    // binaryNode<t> *root;
+    void copyTree(binaryNode<t> *&copiedTreeRoot, binaryNode<t> *otherTreeRoot);
+    void destroy(binaryNode<t> *&p);
+    void inorder(binaryNode<t> *p, std::ostringstream &out) const;
+    void preorder(binaryNode<t> *p, std::ostringstream &out) const;
+    void postorder(binaryNode<t> *p, std::ostringstream &out) const;
     // int height(nodeType<t> *p) const;
-    int nodeCount(nodeType<t> *p) const;
-    int leavesCount(nodeType<t> *p) const;
+    int nodeCount(binaryNode<t> *p) const;
+    int leavesCount(binaryNode<t> *p) const;
     int max(int x, int y) const;
 };
 template <class t>
@@ -80,7 +81,7 @@ binaryTreeType<t>::binaryTreeType(const binaryTreeType<t> &otherTree)
 }
 
 template <class t>
-void binaryTreeType<t>::copyTree(nodeType<t> *&currentNode, nodeType<t> *copyFromNode)
+void binaryTreeType<t>::copyTree(binaryNode<t> *&currentNode, binaryNode<t> *copyFromNode)
 {
     if (copyFromNode == nullptr)
     {
@@ -88,7 +89,7 @@ void binaryTreeType<t>::copyTree(nodeType<t> *&currentNode, nodeType<t> *copyFro
     }
     else
     {
-        currentNode = new nodeType<t>;
+        currentNode = new binaryNode<t>;
         currentNode->data = new t(*copyFromNode->data);
         copyTree(currentNode->lLink, copyFromNode->lLink);
         copyTree(currentNode->rLink, copyFromNode->rLink);
@@ -101,7 +102,7 @@ binaryTreeType<t>::binaryTreeType()
     root = nullptr;
 }
 template <class t>
-void binaryTreeType<t>::destroy(nodeType<t> *&currentNode)
+void binaryTreeType<t>::destroy(binaryNode<t> *&currentNode)
 {
     if (currentNode != nullptr)
     {
@@ -133,7 +134,7 @@ std::string binaryTreeType<t>::inorderTraversal() const
 }
 
 template <class t>
-void binaryTreeType<t>::inorder(nodeType<t> *currentNode, std::ostringstream &out) const
+void binaryTreeType<t>::inorder(binaryNode<t> *currentNode, std::ostringstream &out) const
 {
     if (currentNode == nullptr)
     {
@@ -152,7 +153,7 @@ std::string binaryTreeType<t>::preorderTraversal() const
     return out.str();
 }
 template <class t>
-void binaryTreeType<t>::preorder(nodeType<t> *currentNode, std::ostringstream &out) const
+void binaryTreeType<t>::preorder(binaryNode<t> *currentNode, std::ostringstream &out) const
 {
     if (currentNode == nullptr)
         return;
@@ -173,7 +174,7 @@ std::string binaryTreeType<t>::postOrderTraversal() const
 }
 
 template <class t>
-void binaryTreeType<t>::postorder(nodeType<t> *currentNode, std::ostringstream &out) const
+void binaryTreeType<t>::postorder(binaryNode<t> *currentNode, std::ostringstream &out) const
 {
     if (currentNode == nullptr)
         return;
@@ -192,7 +193,7 @@ int binaryTreeType<t>::treeheight() const
 }
 
 template <class t>
-int binaryTreeType<t>::height(nodeType<t> *currentNode) const
+int binaryTreeType<t>::height(binaryNode<t> *currentNode) const
 {
     if (currentNode != nullptr)
     {
@@ -216,7 +217,7 @@ int binaryTreeType<t>::treeNodeCount() const
 }
 
 template <class t>
-int binaryTreeType<t>::nodeCount(nodeType<t> *currentNode) const
+int binaryTreeType<t>::nodeCount(binaryNode<t> *currentNode) const
 {
     if (currentNode == nullptr)
     {
@@ -232,7 +233,7 @@ int binaryTreeType<t>::treeLeavesCount() const
 }
 
 template <class t>
-int binaryTreeType<t>::leavesCount(nodeType<t> *currentNode) const
+int binaryTreeType<t>::leavesCount(binaryNode<t> *currentNode) const
 {
     if (currentNode == nullptr)
     {
@@ -246,13 +247,13 @@ int binaryTreeType<t>::leavesCount(nodeType<t> *currentNode) const
 }
 
 template <class t>
-nodeType<t> *&binaryTreeType<t>::getRoot()
+binaryNode<t> *&binaryTreeType<t>::getRoot()
 {
     return this->root;
 }
 
 template <class t>
-nodeType<t> *binaryTreeType<t>::getConstRoot() const
+binaryNode<t> *binaryTreeType<t>::getConstRoot() const
 {
     return this->root;
 }

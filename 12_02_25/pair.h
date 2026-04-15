@@ -1,6 +1,7 @@
 #ifndef PAIR_H
 #define PAIR_H
-
+#include <iostream>
+#include <string>
 template <class k, class v>
 class pair
 {
@@ -9,7 +10,7 @@ public:
     pair(const k &key, const v &value);
     pair(const k &key);
     v &getValue();
-    k getKey();
+    k getKey() const;
     void setValue(const v &value);
     bool operator>(const pair<k, v> &oth) const;
     bool operator>=(const pair<k, v> &oth) const;
@@ -51,7 +52,7 @@ v &pair<k, v>::getValue()
     return *this->value;
 }
 template <class k, class v>
-k pair<k, v>::getKey()
+k pair<k, v>::getKey() const
 {
     return *this->key;
 }
@@ -114,5 +115,12 @@ void pair<k, v>::copyPair(const pair<k, v> &oth)
     delete value;
     this->key = new k(*oth.key);
     this->value = new v(*oth.value);
+}
+
+template <class k, class v>
+std::ostream &operator<<(std::ostream &out, const pair<k, v> &p)
+{
+    out << p.getKey();
+    return out;
 }
 #endif

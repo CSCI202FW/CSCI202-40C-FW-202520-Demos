@@ -16,9 +16,9 @@ protected:
     int (*compare)(const t &item1, const t &item2);
 
 private:
-    void deleteFromTree(nodeType<t> *&currentNode);
-    bool search(const t &searchItem, nodeType<t> *currentNode);
-    void insert(nodeType<t> *&insertItem, nodeType<t> *&currentNode);
+    void deleteFromTree(binaryNode<t> *&currentNode);
+    bool search(const t &searchItem, binaryNode<t> *currentNode);
+    void insert(binaryNode<t> *&insertItem, binaryNode<t> *&currentNode);
 };
 
 template <class t>
@@ -30,14 +30,14 @@ binarySearchTree<t>::binarySearchTree(int (*comp)(const t &, const t &))
 template <class t>
 void binarySearchTree<t>::insert(const t &insertItem)
 {
-    nodeType<t> *newNode = new nodeType<t>;
+    binaryNode<t> *newNode = new binaryNode<t>;
     newNode->data = new t(insertItem);
     newNode->lLink = nullptr;
     newNode->rLink = nullptr;
     insert(newNode, this->getRoot());
 }
 template <class t>
-void binarySearchTree<t>::insert(nodeType<t> *&insertItem, nodeType<t> *&currentNode)
+void binarySearchTree<t>::insert(binaryNode<t> *&insertItem, binaryNode<t> *&currentNode)
 {
     if (currentNode == nullptr)
     {
@@ -68,7 +68,7 @@ bool binarySearchTree<t>::search(const t &searchItem)
 }
 
 template <class t>
-bool binarySearchTree<t>::search(const t &searchItem, nodeType<t> *currentNode)
+bool binarySearchTree<t>::search(const t &searchItem, binaryNode<t> *currentNode)
 {
     if (currentNode == nullptr)
     {
@@ -92,8 +92,8 @@ bool binarySearchTree<t>::search(const t &searchItem, nodeType<t> *currentNode)
 template <class t>
 void binarySearchTree<t>::deleteNode(const t &deleteItem)
 {
-    nodeType<t> *current;
-    nodeType<t> *currentParent;
+    binaryNode<t> *current;
+    binaryNode<t> *currentParent;
     bool found = false;
     if (this->isEmpty())
     {
@@ -144,11 +144,11 @@ void binarySearchTree<t>::deleteNode(const t &deleteItem)
 }
 
 template <class t>
-void binarySearchTree<t>::deleteFromTree(nodeType<t> *&currentNode)
+void binarySearchTree<t>::deleteFromTree(binaryNode<t> *&currentNode)
 {
-    nodeType<t> *replace;
-    nodeType<t> *replaceParent;
-    nodeType<t> *temp;
+    binaryNode<t> *replace;
+    binaryNode<t> *replaceParent;
+    binaryNode<t> *temp;
     if (currentNode == nullptr)
     {
         throw std::invalid_argument("The item to be deleted is not in the tree.");

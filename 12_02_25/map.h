@@ -12,6 +12,7 @@ public:
     v &operator[](const k &);
     typename AVLTree<pair<k, v>>::Iterator begin() { return tree.begin(); };
     bool deleteItem(const k &key);
+    std::string preorder();
 
 protected:
     static int compare(const pair<k, v> &item1, const pair<k, v> &item2);
@@ -87,6 +88,12 @@ bool map<k, v>::deleteItem(const k &key)
 
     tree.deleteNode(deathrowItem);
     return tree.isBalanced();
+}
+
+template <class k, class v>
+inline std::string map<k, v>::preorder()
+{
+    return tree.postOrderTraversal();
 }
 
 #endif

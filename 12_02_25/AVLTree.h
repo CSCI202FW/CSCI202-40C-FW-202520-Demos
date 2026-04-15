@@ -3,6 +3,7 @@
 #include "binarySearchTree.h"
 #include "linkedStack.h"
 #include <sstream>
+#include <iostream>
 
 template <class t>
 class AVLTree : public binarySearchTree<t>
@@ -10,19 +11,19 @@ class AVLTree : public binarySearchTree<t>
 public:
     void insert(const t &insertItem);
     AVLTree(int (*comp)(const t &, const t &));
-    // void deleteNode(const t &deleteItem);
+    void deleteNode(const t &deleteItem);
     class Iterator
     {
     public:
-        Iterator(nodeType<t> *currentNode);
+        Iterator(binaryNode<t> *currentNode);
         bool hasNext();
         t next();
         Iterator operator++();
         t &operator*();
 
     private:
-        linkedStack<nodeType<t> *> nodeStack;
-        void pushLeftNodes(nodeType<t> *node);
+        linkedStack<binaryNode<t> *> nodeStack;
+        void pushLeftNodes(binaryNode<t> *node);
     };
     Iterator begin() { return Iterator(this->getRoot()); };
     Iterator find(const t &searchItem) const;
@@ -30,15 +31,19 @@ public:
     bool isBalanced();
 
 private:
-    void balanceFromLeft(nodeType<t> *&currentNode);
-    void balanceFromRight(nodeType<t> *&currentNode);
-    void rotateToLeft(nodeType<t> *&currentNode);
-    void rotateToRight(nodeType<t> *&currentNode);
-    void insertIntoAVL(nodeType<t> *&currentNode, nodeType<t> *newNode, bool &isTaller);
-    Iterator find(const t &searchItem, nodeType<t> *currentItem) const;
+    void balanceFromLeft(binaryNode<t> *&currentNode);
+    void balanceFromRight(binaryNode<t> *&currentNode);
+    void rotateToLeft(binaryNode<t> *&currentNode);
+    void rotateToRight(binaryNode<t> *&currentNode);
+    void insertIntoAVL(binaryNode<t> *&currentNode, binaryNode<t> *newNode, bool &isTaller);
+    Iterator find(const t &searchItem, binaryNode<t> *currentItem) const;
     int calculateBalanceAtRoot();
-    int calculateBalance(nodeType<t> *currentNode);
-    bool isBalanced(nodeType<t> *currentNode);
+    int calculateBalance(binaryNode<t> *currentNode);
+    bool isBalanced(binaryNode<t> *currentNode);
+    void balanceTree(binaryNode<t> *&u);
+    void deleteFromTree(binaryNode<t> *&u, const t &key);
+
+    binaryNode<t> *findMin(binaryNode<t> *node) const;
 };
 
 template <class t>
@@ -48,7 +53,7 @@ template <class t>
 void AVLTree<t>::insert(const t &insertItem)
 {
     bool isTaller = false;
-    nodeType<t> *newNode = new nodeType<t>;
+    binaryNode<t> *newNode = new binaryNode<t>;
     newNode->data = new t(insertItem);
     newNode->bfactor = 0;
     newNode->lLink = nullptr;
@@ -57,7 +62,7 @@ void AVLTree<t>::insert(const t &insertItem)
 }
 
 template <class t>
-void AVLTree<t>::insertIntoAVL(nodeType<t> *&currentNode, nodeType<t> *newNode, bool &isTaller)
+void AVLTree<t>::insertIntoAVL(binaryNode<t> *&currentNode, binaryNode<t> *newNode, bool &isTaller)
 {
     if (currentNode == nullptr)
     {
@@ -117,10 +122,10 @@ void AVLTree<t>::insertIntoAVL(nodeType<t> *&currentNode, nodeType<t> *newNode, 
 }
 
 template <class t>
-void AVLTree<t>::balanceFromLeft(nodeType<t> *&currentNode)
+void AVLTree<t>::balanceFromLeft(binaryNode<t> *&currentNode)
 {
-    nodeType<t> *lChild;
-    nodeType<t> *lChild_RChild;
+    binaryNode<t> *lChild;
+    binaryNode<t> *lChild_RChild;
     lChild = currentNode->lLink;
 
     switch (lChild->bfactor)
@@ -157,9 +162,9 @@ void AVLTree<t>::balanceFromLeft(nodeType<t> *&currentNode)
 }
 
 template <class t>
-void AVLTree<t>::balanceFromRight(nodeType<t> *&currentNode)
+void AVLTree<t>::balanceFromRight(binaryNode<t> *&currentNode)
 {
-    nodeType<t> *rChild = currentNode->rLink;
+    binaryNode<t> *rChild = currentNode->rLink;
     switch (rChild->bfactor)
     {
     case -1:
@@ -192,9 +197,9 @@ void AVLTree<t>::balanceFromRight(nodeType<t> *&currentNode)
 }
 
 template <class t>
-void AVLTree<t>::rotateToLeft(nodeType<t> *&currentNode)
+void AVLTree<t>::rotateToLeft(binaryNode<t> *&currentNode)
 {
-    nodeType<t> *newRootNode;
+    binaryNode<t> *newRootNode;
     if (currentNode == nullptr || currentNode->rLink == nullptr)
     {
         throw std::out_of_range("Cannot rotate empty node.");
@@ -206,9 +211,9 @@ void AVLTree<t>::rotateToLeft(nodeType<t> *&currentNode)
 }
 
 template <class t>
-void AVLTree<t>::rotateToRight(nodeType<t> *&currentNode)
+void AVLTree<t>::rotateToRight(binaryNode<t> *&currentNode)
 {
-    nodeType<t> *newRootNode;
+    binaryNode<t> *newRootNode;
     if (currentNode == nullptr || currentNode->lLink == nullptr)
     {
         throw std::out_of_range("Cannot rotate empty node.");
@@ -220,9 +225,27 @@ void AVLTree<t>::rotateToRight(nodeType<t> *&currentNode)
 }
 
 template <class t>
+inline void AVLTree<t>::deleteNode(const t &deleteItem)
+{
+    try
+    {
+        deleteFromTree(this->root, deleteItem);
+    }
+    catch (const std::exception &e)
+    {
+        std::cerr << e.what() << '\n';
+    }
+}
+
+template <class t>
 typename AVLTree<t>::Iterator AVLTree<t>::find(const t &searchItem) const
 {
-    return find(searchItem, this->getConstRoot());
+    Iterator it = find(searchItem, this->root);
+    while (it.hasNext() && *it != searchItem)
+    {
+        ++it;
+    }
+    return it;
 }
 template <class t>
 bool AVLTree<t>::isBalanced()
@@ -231,7 +254,7 @@ bool AVLTree<t>::isBalanced()
     return isBalanced(this->getRoot());
 }
 template <class t>
-typename AVLTree<t>::Iterator AVLTree<t>::find(const t &searchItem, nodeType<t> *currentItem) const
+typename AVLTree<t>::Iterator AVLTree<t>::find(const t &searchItem, binaryNode<t> *currentItem) const
 {
     if (currentItem == nullptr)
     {
@@ -259,20 +282,21 @@ int AVLTree<t>::calculateBalanceAtRoot()
 }
 
 template <class t>
-int AVLTree<t>::calculateBalance(nodeType<t> *currentNode)
+int AVLTree<t>::calculateBalance(binaryNode<t> *currentNode)
 {
     if (currentNode != nullptr)
     {
-        currentNode->bfactor = this->height(currentNode->rLink) - this->height(currentNode->lLink);
+
         calculateBalance(currentNode->lLink);
         calculateBalance(currentNode->rLink);
+        currentNode->bfactor = this->height(currentNode->rLink) - this->height(currentNode->lLink);
         return currentNode->bfactor;
     }
     return 0;
 }
 
 template <class t>
-bool AVLTree<t>::isBalanced(nodeType<t> *currentNode)
+bool AVLTree<t>::isBalanced(binaryNode<t> *currentNode)
 {
     if (currentNode == nullptr)
         return true;
@@ -282,7 +306,84 @@ bool AVLTree<t>::isBalanced(nodeType<t> *currentNode)
 }
 
 template <class t>
-AVLTree<t>::Iterator::Iterator(nodeType<t> *currentNode)
+void AVLTree<t>::balanceTree(binaryNode<t> *&u)
+{
+    int balance = calculateBalance(u);
+    if (balance > 1)
+    {
+        balanceFromRight(u);
+    }
+    else if (balance < -1)
+    {
+        balanceFromLeft(u);
+    }
+}
+
+template <class t>
+inline void AVLTree<t>::deleteFromTree(binaryNode<t> *&u, const t &key)
+{
+    binaryNode<t> *temp;
+    binaryNode<t> *replace;
+
+    if (u == nullptr)
+    {
+        return;
+    }
+    int compareValue = this->compare(key, *u->data);
+    if (compareValue == -1)
+    {
+        deleteFromTree(u->lLink, key);
+    }
+    else if (compareValue == 1)
+    {
+        deleteFromTree(u->rLink, key);
+    }
+    else
+    {
+        temp = u;
+        if (u->lLink == nullptr && u->rLink == nullptr)
+        {
+            u = nullptr;
+        }
+        else if (u->lLink == nullptr)
+        {
+            u = u->rLink;
+            delete temp;
+        }
+        else if (u->rLink == nullptr)
+        {
+            u = u->lLink;
+            delete temp;
+        }
+        else
+        {
+            temp = findMin(u->rLink);
+            u->data = temp->data;
+            deleteFromTree(u->rLink, *temp->data);
+        }
+    }
+    if (u == nullptr)
+    {
+        return;
+    }
+    calculateBalance(u);
+    balanceTree(u);
+    calculateBalance(u);
+}
+
+template <class t>
+inline binaryNode<t> *AVLTree<t>::findMin(binaryNode<t> *node) const
+{
+    binaryNode<t> *current = node;
+    while (current && current->lLink != nullptr)
+    {
+        current = current->lLink;
+    }
+    return current;
+}
+
+template <class t>
+AVLTree<t>::Iterator::Iterator(binaryNode<t> *currentNode)
 {
     pushLeftNodes(currentNode);
 }
@@ -298,7 +399,7 @@ t AVLTree<t>::Iterator::next()
     {
         throw std::out_of_range("No more elements");
     }
-    nodeType<t> *node = nodeStack.top();
+    binaryNode<t> *node = nodeStack.top();
     nodeStack.pop();
     t data = **node;
     if (node->rLink != nullptr)
@@ -314,7 +415,7 @@ typename AVLTree<t>::Iterator AVLTree<t>::Iterator::operator++()
     {
         throw std::out_of_range("No more elements");
     }
-    nodeType<t> *node = nodeStack.top();
+    binaryNode<t> *node = nodeStack.top();
     nodeStack.pop();
     if (node->rLink != nullptr)
     {
@@ -329,11 +430,11 @@ t &AVLTree<t>::Iterator::operator*()
     {
         throw std::out_of_range("No more elements");
     }
-    nodeType<t> *node = nodeStack.top();
+    binaryNode<t> *node = nodeStack.top();
     return **node;
 }
 template <class t>
-void AVLTree<t>::Iterator::pushLeftNodes(nodeType<t> *node)
+void AVLTree<t>::Iterator::pushLeftNodes(binaryNode<t> *node)
 {
     while (node != nullptr)
     {
@@ -341,4 +442,5 @@ void AVLTree<t>::Iterator::pushLeftNodes(nodeType<t> *node)
         node = node->lLink;
     }
 }
+
 #endif

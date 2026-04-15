@@ -12,11 +12,11 @@ public:
     // void deleteNode(const t &deleteItem);
 
 private:
-    void balanceFromLeft(nodeType<t> *&currentNode);
-    void balanceFromRight(nodeType<t> *&currentNode);
-    void rotateToLeft(nodeType<t> *&currentNode);
-    void rotateToRight(nodeType<t> *&currentNode);
-    void insertIntoAVL(nodeType<t> *&currentNode, nodeType<t> *newNode, bool &isTaller);
+    void balanceFromLeft(binaryNode<t> *&currentNode);
+    void balanceFromRight(binaryNode<t> *&currentNode);
+    void rotateToLeft(binaryNode<t> *&currentNode);
+    void rotateToRight(binaryNode<t> *&currentNode);
+    void insertIntoAVL(binaryNode<t> *&currentNode, binaryNode<t> *newNode, bool &isTaller);
 };
 
 template <class t>
@@ -26,7 +26,7 @@ template <class t>
 void AVLTree<t>::insert(const t &insertItem)
 {
     bool isTaller = false;
-    nodeType<t> *newNode = new nodeType<t>;
+    binaryNode<t> *newNode = new binaryNode<t>;
     newNode->data = new t(insertItem);
     newNode->bfactor = 0;
     newNode->lLink = nullptr;
@@ -35,7 +35,7 @@ void AVLTree<t>::insert(const t &insertItem)
 }
 
 template <class t>
-void AVLTree<t>::insertIntoAVL(nodeType<t> *&currentNode, nodeType<t> *newNode, bool &isTaller)
+void AVLTree<t>::insertIntoAVL(binaryNode<t> *&currentNode, binaryNode<t> *newNode, bool &isTaller)
 {
     if (currentNode == nullptr)
     {
@@ -95,10 +95,10 @@ void AVLTree<t>::insertIntoAVL(nodeType<t> *&currentNode, nodeType<t> *newNode, 
 }
 
 template <class t>
-void AVLTree<t>::balanceFromLeft(nodeType<t> *&currentNode)
+void AVLTree<t>::balanceFromLeft(binaryNode<t> *&currentNode)
 {
-    nodeType<t> *lChild;
-    nodeType<t> *lChild_RChild;
+    binaryNode<t> *lChild;
+    binaryNode<t> *lChild_RChild;
     lChild = currentNode->lLink;
 
     switch (lChild->bfactor)
@@ -135,9 +135,9 @@ void AVLTree<t>::balanceFromLeft(nodeType<t> *&currentNode)
 }
 
 template <class t>
-void AVLTree<t>::balanceFromRight(nodeType<t> *&currentNode)
+void AVLTree<t>::balanceFromRight(binaryNode<t> *&currentNode)
 {
-    nodeType<t> *rChild = currentNode->rLink;
+    binaryNode<t> *rChild = currentNode->rLink;
     switch (rChild->bfactor)
     {
     case -1:
@@ -170,9 +170,9 @@ void AVLTree<t>::balanceFromRight(nodeType<t> *&currentNode)
 }
 
 template <class t>
-void AVLTree<t>::rotateToLeft(nodeType<t> *&currentNode)
+void AVLTree<t>::rotateToLeft(binaryNode<t> *&currentNode)
 {
-    nodeType<t> *newRootNode;
+    binaryNode<t> *newRootNode;
     if (currentNode == nullptr || currentNode->rLink == nullptr)
     {
         throw std::out_of_range("Cannot rotate empty node.");
@@ -184,9 +184,9 @@ void AVLTree<t>::rotateToLeft(nodeType<t> *&currentNode)
 }
 
 template <class t>
-void AVLTree<t>::rotateToRight(nodeType<t> *&currentNode)
+void AVLTree<t>::rotateToRight(binaryNode<t> *&currentNode)
 {
-    nodeType<t> *newRootNode;
+    binaryNode<t> *newRootNode;
     if (currentNode == nullptr || currentNode->lLink == nullptr)
     {
         throw std::out_of_range("Cannot rotate empty node.");
