@@ -65,5 +65,6 @@
         "cinttypes": "cpp",
         "variant": "cpp"
     },
-    "cmake.sourceDirectory": "/home/avenable11/CSCI202-40C-FW-202520-Demos/11_11_25/unit_test"
+    "cmake.sourceDirectory": "/home/avenable11/CSCI202-40C-FW-202520-Demos/11_11_25/unit_test",
+    "chat.disableAIFeatures": true
 }

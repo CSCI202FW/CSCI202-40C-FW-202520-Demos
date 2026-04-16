@@ -130,13 +130,14 @@ void AVLTree<t>::balanceFromLeft(binaryNode<t> *&currentNode)
 
     switch (lChild->bfactor)
     {
+    case 0:
     case -1: // left subtree of the current node is left high
         currentNode->bfactor = 0;
         lChild->bfactor = 0;
         rotateToRight(currentNode);
         break;
-    case 0: // left subtree of current node is balanced is an error
-        throw std::runtime_error("Left subtree is balanced.");
+    // left subtree of current node is balanced is an error
+       // throw std::runtime_error("Left subtree is balanced.");
     case 1: // left subtree of the current node is right high (current node is left high)
         lChild_RChild = lChild->rLink;
         switch (lChild_RChild->bfactor)
@@ -187,7 +188,7 @@ void AVLTree<t>::balanceFromRight(binaryNode<t> *&currentNode)
         rotateToLeft(currentNode);
         break;
     case 0:
-        throw std::runtime_error("Right Subtree is balanced.");
+        //throw std::runtime_error("Right Subtree is balanced.");
     case 1:
         currentNode->bfactor = 0;
         rChild->bfactor = 0;
@@ -308,7 +309,7 @@ bool AVLTree<t>::isBalanced(binaryNode<t> *currentNode)
 template <class t>
 void AVLTree<t>::balanceTree(binaryNode<t> *&u)
 {
-    int balance = calculateBalance(u);
+    int balance = this->height(u->rLink) -this->height(u->lLink);
     if (balance > 1)
     {
         balanceFromRight(u);
@@ -366,7 +367,7 @@ inline void AVLTree<t>::deleteFromTree(binaryNode<t> *&u, const t &key)
     {
         return;
     }
-    calculateBalance(u);
+   
     balanceTree(u);
     calculateBalance(u);
 }
